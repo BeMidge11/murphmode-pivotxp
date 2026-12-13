@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murphmode Pivot XP Calc — Gen 3/4 Free XP Calculator</title>
+  <meta name="description" content="Calculate exact Gen 3/4 wild solo Pokémon XP yields from IronMON / Murphmode pivot strings across levels 3–9 to pick the best mon for free XP." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2310b981'/%3E%3Cpath d='M2 32h60' stroke='%230b1120' stroke-width='6'/%3E%3Cpath d='M2 32a30 30 0 0 0 60 0Z' fill='%23f8fafc'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M2 18h32" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="18" cy="18" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="18" cy="18" r="2" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Murphmode Pivot XP</h1>
+          <p class="subtitle">Gen 3 / 4 Wild Solo Free XP Calculator · Exact <code>pokefirered</code> Integer Math</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnFormula" class="btn btn-ghost btn-sm" type="button" aria-expanded="false">
+          Formula
+        </button>
+        <button id="btnTheme" class="btn btn-ghost btn-sm" type="button" title="Toggle light/dark theme">
+          Light Mode
+        </button>
+      </div>
+    </header>
+
+    <section id="formulaDrawer" class="formula-drawer hidden" aria-label="Gen 3 EXP Formula Details">
+      <div class="formula-grid">
+        <div>
+          <span class="micro-label">Exact Gen 3 / 4 Wild Solo Formula</span>
+          <p class="formula-code">
+            <code>exp = max(1, floor((baseExp × level) / 7))</code>
+          </p>
+        </div>
+        <div>
+          <span class="micro-label">Data Source</span>
+          <p class="formula-note">
+            All 386 Gen 1–3 Base EXP values extracted verbatim from <code>pret/pokefirered</code> (plus #387–493 from <code>pret/pokeplatinum</code>). Tip: at Lv 7, wild solo XP equals exact Base EXP.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-content">
+      <!-- Pivot Input & Controls -->
+      <section class="card input-card" aria-label="Pivot String Input">
+        <div class="card-header">
+          <label for="pivotInput" class="section-label">Pivot Output String</label>
+          <div class="btn-row">
+            <button id="btnPaste" class="btn btn-primary btn-sm" type="button">Paste</button>
+            <button id="btnExample" class="btn btn-secondary btn-sm" type="button">Load Example</button>
+            <button id="btnShare" class="btn btn-secondary btn-sm" type="button">Share Link</button>
+            <button id="btnClear" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+        </div>
+
+        <textarea
+          id="pivotInput"
+          rows="2"
+          spellcheck="false"
+          placeholder="Paste tracker output, e.g. Pivots > Route 1: Caterpie, Kangaskhan | Route 2: Shedinja, Qwilfish..."
+        ></textarea>
+
+        <div id="unknownBar" class="unknown-bar hidden" role="status" aria-live="polite"></div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <span class="control-label">Levels</span>
+            <div class="level-range-inputs">
+              <label class="sr-only" for="minLevel">Minimum Level</label>
+              <input id="minLevel" type="number" min="1" max="100" value="3" />
+              <span class="range-sep">–</span>
+              <label class="sr-only" for="maxLevel">Maximum Level</label>
+              <input id="maxLevel" type="number" min="1" max="100" value="9" />
+            </div>
+            <div class="preset-pills" role="group" aria-label="Level Presets">
+              <button class="pill-btn active" type="button" data-min="3" data-max="9">3–9</button>
+              <button class="pill-btn" type="button" data-min="3" data-max="8">3–8</button>
+              <button class="pill-btn" type="button" data-min="2" data-max="5">2–5</button>
+              <button class="pill-btn" type="button" data-min="2" data-max="9">2–9</button>
+            </div>
+          </div>
+
+          <span class="mode-badge">Wild · Solo (1×)</span>
+        </div>
+      </section>
+
+      <!-- Decision Highlights -->
+      <section id="highlightsSection" class="highlights-grid" aria-label="Best Free XP Picks"></section>
+
+      <!-- XP Yield Matrix Table -->
+      <section class="card table-card" aria-label="XP Yield Table">
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <div class="segmented" role="group" aria-label="Table View Mode">
+              <button id="viewRanked" class="seg-btn active" type="button">Ranked (Best First)</button>
+              <button id="viewGrouped" class="seg-btn" type="button">Grouped by Route</button>
+            </div>
+            <div id="routeFilters" class="route-filters" role="group" aria-label="Filter by Route"></div>
+          </div>
+
+          <div class="toolbar-right">
+            <span class="click-hint">Click any XP cell to tally kills</span>
+            <button id="btnCopySummary" class="btn btn-secondary btn-sm" type="button">Copy Summary</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table id="xpTable" class="xp-table">
+            <thead id="xpTableHead"></thead>
+            <tbody id="xpTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <p>Paste a pivot string above to calculate exact Gen 3 / 4 XP yields.</p>
+          <button id="btnEmptyExample" class="btn btn-primary btn-sm" type="button">Try Example Pivots</button>
+        </div>
+      </section>
+
+      <!-- Interactive Free XP Tally & Level-Up Simulator -->
+      <section id="tallyCard" class="card tally-card" aria-label="Free XP Tally and Level-Up Simulator">
+        <div class="tally-header">
+          <div>
+            <span class="section-label">Free XP Tally &amp; Level-Up Check</span>
+            <p class="tally-sub">Click any XP cell in the table above to plan single or multi-kill XP gain on your starter.</p>
+          </div>
+          <div class="btn-row">
+            <button id="btnAutoBestRoute" class="btn btn-secondary btn-sm" type="button">Pick Best / Route</button>
+            <button id="btnClearTally" class="btn btn-ghost btn-sm" type="button">Clear Tally</button>
+          </div>
+        </div>
+
+        <div class="tally-body">
+          <div class="tally-picks-area">
+            <div id="tallyChips" class="tally-chips">
+              <span class="tally-placeholder">No kills selected yet — click any Lv cell in the table to add it here.</span>
+            </div>
+          </div>
+
+          <div class="tally-sim">
+            <div class="sim-controls">
+              <label class="sim-field">
+                <span class="micro-label">Your Mon (sets Growth)</span>
+                <input id="starterSearch" type="text" list="starterList" placeholder="e.g. Bulbasaur, Charmander..." autocomplete="off" />
+                <datalist id="starterList"></datalist>
+              </label>
+
+              <label class="sim-field">
+                <span class="micro-label">Growth Rate</span>
+                <select id="growthRateSelect">
+                  <option value="erratic">Erratic (600k)</option>
+                  <option value="fast">Fast (800k)</option>
+                  <option value="medium_fast" selected>Medium Fast (1M)</option>
+                  <option value="medium_slow">Medium Slow (1.05M)</option>
+                  <option value="slow">Slow (1.25M)</option>
+                  <option value="fluctuating">Fluctuating (1.64M)</option>
+                </select>
+              </label>
+
+              <label class="sim-field sim-field-sm">
+                <span class="micro-label">Start Lv</span>
+                <input id="starterLevel" type="number" min="1" max="99" value="5" />
+              </label>
+            </div>
+
+            <div id="simOutput" class="sim-output"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Built for Murphmode / IronMON runs · Static GitHub Pages App</span>
+      <span>Base EXP: Gen 1–3 (<code>pret/pokefirered</code>) &amp; Gen 4 (<code>pret/pokeplatinum</code>)</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
